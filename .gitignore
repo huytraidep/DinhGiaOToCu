@@ -1,0 +1,14 @@
+.venv/
+__pycache__/
+*.pyc
+data/accounts.db
+models/*.joblib
+models/*.json
+data/processed/
+data/updates/
+data/raw/bonbanh_inspect.html
+
+.github/modernize/
+.env
+.streamlit/secrets.toml
+*.zip

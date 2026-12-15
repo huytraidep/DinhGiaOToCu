@@ -1,0 +1,9 @@
+[theme]
+primaryColor = "#F36B28"
+backgroundColor = "#FFFFFF"
+secondaryBackgroundColor = "#F4F6FA"
+textColor = "#152B44"
+font = "sans serif"
+
+[client]
+toolbarMode = "viewer"

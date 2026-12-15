@@ -1,0 +1,21 @@
+{
+  "provider": "bonbanh",
+  "brands": ["Ford", "Honda", "Hyundai", "Kia", "Mazda", "Toyota"],
+  "pages": 60,
+  "model_pages": 8,
+  "model_targets": {
+    "Ford": ["EcoSport", "Everest", "Ranger"],
+    "Honda": ["City", "Civic", "CR-V"],
+    "Hyundai": ["Accent", "Elantra", "Santa Fe", "Tucson", "i10"],
+    "Kia": ["Morning", "Cerato", "Seltos"],
+    "Mazda": ["3", "CX-5"],
+    "Toyota": ["Vios", "Innova", "Fortuner", "Camry"]
+  },
+  "request_delay_seconds": 2,
+  "timeout_seconds": 25,
+  "retention_days": 90,
+  "keep_releases": 7,
+  "minimum_clean_rows": 80,
+  "minimum_fetch_rows": 20,
+  "minimum_mae_improvement": 0.0
+}
