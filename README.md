@@ -2,11 +2,17 @@
 
 Dự án Python / Streamlit chạy trên VS Code, với các màn hình sử dụng chính:
 - Trang chủ, có nút đi tới định giá xe.
-- Định giá ô tô cũ (xe xăng / dầu, giá AI, giá trung vị, bảng so sánh có nút hiện và đóng).
+- Định giá ô tô cũ (xe xăng / dầu, giá AI, giá trung vị, tình trạng xe, chi phí sửa chữa và bảng so sánh).
 - Biểu đồ giá xe: so sánh giá giữa các năm sản xuất và lịch sử giá rao theo ngày ghi nhận.
 - Đăng nhập ở góc trên phải → trang đăng nhập riêng. Có **Create Account** ngay dưới form đăng nhập. Trang đăng ký có nút quay lại đăng nhập.
 
 Menu trái gồm **Trang chủ**, **Định giá xe** và **Biểu đồ giá xe**. Thời điểm cập nhật Bonbanh hiển thị tại trang chủ.
+
+## Gửi ZIP cho máy khác
+
+Đọc [HUONG_DAN_CHO_BAN.md](HUONG_DAN_CHO_BAN.md). Giải nén rồi bấm **CHAY_UNG_DUNG.cmd** trên Windows: máy nhận tự tạo môi trường và cài thư viện, sau đó tạo mô hình từ bản dữ liệu thực gửi kèm bằng `scripts/prepare_shared_data.py`. Không cần gửi `.venv`, thư viện, mô hình sinh sẵn, tài khoản hay lịch Windows của máy gửi. Lịch sử giá theo ngày được giữ lại. Ngày dữ liệu không đổi khi tạo lại mô hình. Muốn cập nhật 07:00 trên máy nhận, phải cài lịch tại chính máy đó.
+
+Để tạo ZIP mới từ bản dữ liệu thật đang dùng, chạy `python scripts/build_share_zip.py --output CarPrice_GuiBan.zip` trong môi trường đã cài thư viện. Script không ghi đè ZIP có sẵn; đổi tên đầu ra nếu muốn tạo bản mới.
 
 ## Chạy với VS Code trên Windows — Terminal Git Bash
 
@@ -33,6 +39,30 @@ Trang **Biểu đồ giá xe** cho chọn hãng, dòng xe, nhiên liệu, khoả
 - **Lịch sử giá theo ngày:** giá trung vị từ các tin thực sự được quan sát từng ngày, chọn được khoảng ngày. Nếu chỉ có một ngày thì hiển thị một điểm và thông báo chưa đủ lịch sử để kết luận tăng/giảm. Khi có ít nhất hai ngày, hệ thống còn so sánh giá của cùng URL được thấy lại để tách ảnh hưởng từ các tin mới xuất hiện. Có bảng lịch sử và tải CSV.
 
 **Năm sản xuất khác với năm quan sát giá.** Giá của xe đời 2020 được thấy hôm nay không phải giá thị trường năm 2020. Hệ thống không bịa lịch sử quá khứ hoặc điền giá vào ngày chưa ghi nhận. Các lần cập nhật 07:00 tiếp theo sẽ bổ sung lịch sử thật. So sánh các đời xe cũng không tự chứng minh khấu hao, vì phiên bản, số km và tình trạng xe có thể khác nhau.
+
+## Tình trạng xe, khấu trừ và ngân sách trên trang định giá
+
+Khách xem xe và người quản lý dùng chung trang **Định giá xe**, không bắt buộc đăng nhập:
+
+- **Giá đang rao có thể để trống.** Để trống hoặc nhập 0 sẽ dùng trung vị của ít nhất 3 xe tương đồng. Nhập giá lớn hơn 0 sẽ dùng giá đó làm giá gốc. Nếu chưa đủ mẫu trung vị và không nhập giá, hệ thống báo thiếu giá gốc; không âm thầm dùng giá AI hoặc trung vị toàn bộ hãng thay thế.
+- **Không chọn hư hại nào** thì chi phí sửa bằng 0 theo khai báo, không tự thêm hạng mục. Điều này không phải kết luận kiểm định xe tốt.
+- Chọn hạng mục và phương án sửa đã xác định để tự tính giá tham khảo. Báo giá riêng là **tổng cho hạng mục/số lượng đã chọn**, thay thế giá tự tính. Chưa rõ nguyên nhân, chưa nhập báo giá hoặc chưa có phụ tùng đúng xe thì báo rõ mục chưa tính, không xem là miễn phí.
+- Tai nạn, ngập nước và số đời chủ được xét độc lập. Khi chọn 2 hoặc cả 3 nhóm, khoản trừ cộng trên **cùng giá gốc**, không nhân nối tiếp. Một nhóm chỉ có một mức, ví dụ tai nạn nhẹ hoặc kết cấu, không cộng cả hai.
+
+**Các tỷ lệ mặc định dưới đây là giả định của dự án để xây dựng kịch bản, chưa phải mức mất giá thị trường đã được kiểm chứng:** va quẹt nhẹ đã sửa 3%; từng hư hỏng kết cấu 15%; từng ngập nước 20%; 2 đời chủ 2%; từ 3 đời chủ 4%. Không khai báo tai nạn/ngập nước, 1 đời chủ hoặc chưa rõ số chủ: không trừ nhóm đó. Có thể chỉnh các tỷ lệ và nhãn tại `config/condition_pricing.json`; tổng tỷ lệ phải nhỏ hơn 100%. Mức trừ được công khai trong giao diện và bảng kết quả.
+
+```text
+Giá gốc = giá rao nhập > 0, nếu không dùng trung vị xe tương đồng đủ mẫu
+Khấu trừ lịch sử = giá gốc × tổng tỷ lệ của các yếu tố đã chọn
+Giá sau điều chỉnh = giá gốc − khấu trừ lịch sử − chi phí sửa
+Ngân sách mua + sửa = giá gốc + chi phí sửa
+```
+
+Ví dụ kịch bản: giá gốc 500 triệu, va quẹt nhẹ 3% + ngập 20% + từ 3 chủ 4% → trừ lịch sử 135 triệu. Nếu báo giá sửa hiện tại 15 triệu thì giá sau điều chỉnh là 350 triệu; ngân sách mua theo giá gốc và sửa là 515 triệu. Nếu bỏ trống giá rao, ngân sách chỉ là kịch bản mua theo trung vị, không phải giá người bán đã đồng ý. Khoảng chi phí sửa được trừ đảo đầu mút: chi phí cao → giá sau điều chỉnh thấp.
+
+**Giới hạn:** Random Forest vẫn học 8 đặc trưng xe từ tin rao, chưa học tai nạn/ngập/số chủ hay chi phí sửa. Phần mới là quy tắc điều chỉnh riêng, chưa được đánh giá là giúp mô hình chính xác hơn. Giá rao/trung vị có thể đã phản ánh tình trạng xe; chỉ trừ thêm khi phù hợp để tránh trừ hai lần. Lịch sử xe và lỗi hiện tại là hai phần riêng: việc đã sửa trong quá khứ không tự sinh thêm chi phí sửa hiện tại. Khi thiếu báo giá, kết quả sau điều chỉnh được giữ ở trạng thái chưa đủ thông tin; ngân sách tạm tính ghi rõ chỉ gồm các mục có giá. Không trả về giá âm khi chi phí vượt giá gốc.
+
+Bảng giá có nguồn nằm tại `config/repair_prices.json`, gồm sơn cửa/cản từ [TMT Detailing](https://tmtdetailing.com/dich-vu-son-nguyen-xe-chuyen-nghiep-32), dịch vụ [điều hòa](https://1cargara.vn/dieu-hoa-o-to.html) và [ghế](https://1cargara.vn/sua-ghe-xe-o-to.html) từ 1CAR, cùng [lọc gió Toyota Vios 2017](https://densovietnam.vn/san-pham/loc-gio-dong-co-toyota-vios-2017/) từ shop densovietnam.vn. Đây là ảnh chụp bảng giá công khai đã đối chiếu ngày 15/12/2026, **chưa tự cập nhật cùng lịch Bonbanh 07:00**. Giá gói không cộng lại tiền công/vật tư đã gồm. Lọc gió chỉ tự tính cho xe khớp cấu hình và người dùng đã đối chiếu mã phụ tùng; không dùng chung một giá cho mọi hãng/đời xe. Nguồn, ngày bài giá và phạm vi dịch vụ hiển thị trong chi tiết kết quả.
 
 ## Tự động cập nhật giá lúc 07:00 mỗi ngày
 
@@ -134,6 +164,9 @@ Phạm vi các trang đã tải là **mẫu tin được quan sát**, không ph�
 - `src/modeling.py`: huấn luyện Random Forest / dự đoán.
 - `src/quality.py`: lọc trùng và dữ liệu bất thường.
 - `src/comparables.py`: chọn xe tương đồng ưu tiên nhiên liệu và hộp số.
+- `src/condition_pricing.py`: ước tính sửa chữa có nguồn, chọn giá gốc và tính khấu trừ kết hợp.
+- `src/condition_page.py`: nhập tình trạng, lịch sử và hiển thị giá sau điều chỉnh/ngân sách.
+- `config/condition_pricing.json`, `config/repair_prices.json`: giả định khấu trừ và bảng giá sửa có nguồn.
 - `src/analytics.py`: thống kê theo năm sản xuất, đọc lịch sử, tính chênh lệch trên cùng tin xe.
 - `src/charts_page.py`: giao diện bộ lọc, biểu đồ và bảng xuất CSV.
 - `src/sources.py`: đọc tin xe công khai từ Bonbanh.

@@ -7,8 +7,5 @@ models/*.json
 data/processed/
 data/updates/
 data/raw/bonbanh_inspect.html
-
-.github/modernize/
-.env
-.streamlit/secrets.toml
-*.zip
+data/shared/
+THONG_TIN_GOI.json

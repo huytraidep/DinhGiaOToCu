@@ -1,0 +1,21 @@
+{
+  "checked_on": "2026-12-15",
+  "currency": "million_vnd",
+  "note": "Giá công khai tham khảo; chưa phải báo giá đúng chiếc xe. Thuế, vận chuyển và phát sinh cần xác nhận với gara. Giá gói không được cộng lại tiền công/vật tư đã gồm trong gói.",
+  "sources": {
+    "tmt": {"name": "TMT Detailing", "url": "https://tmtdetailing.com/dich-vu-son-nguyen-xe-chuyen-nghiep-32", "published_on": "2026-06-14"},
+    "ac": {"name": "1CAR GARA · Điều hòa", "url": "https://1cargara.vn/dieu-hoa-o-to.html", "published_on": "2026-09-21"},
+    "seat": {"name": "1CAR GARA · Ghế", "url": "https://1cargara.vn/sua-ghe-xe-o-to.html", "published_on": "2025-09-24"},
+    "denso_shop": {"name": "Shop densovietnam.vn", "url": "https://densovietnam.vn/san-pham/loc-gio-dong-co-toyota-vios-2017/", "published_on": null}
+  },
+  "operations": {
+    "paint_door": {"label": "Sơn cửa xe", "low": 0.9, "high": 0.9, "max_quantity": 4, "source": "tmt", "scope": "Giá dịch vụ sơn mỗi cánh; không cộng riêng tiền công."},
+    "paint_bumper": {"label": "Sơn cản xe", "low": 0.8, "high": 0.8, "max_quantity": 2, "source": "tmt", "scope": "Giá dịch vụ sơn mỗi cản."},
+    "ac_filter": {"label": "Thay lọc gió điều hòa & khử trùng", "low": 0.2, "high": 0.45, "max_quantity": 1, "source": "ac", "scope": "Gói gồm lọc mới và khử trùng; nguồn không tách công/vật tư."},
+    "ac_clean": {"label": "Vệ sinh nội soi dàn lạnh", "low": 0.8, "high": 1.2, "max_quantity": 1, "source": "ac", "scope": "Giá gói vệ sinh, không phải thay dàn lạnh."},
+    "ac_gas": {"label": "Kiểm tra & nạp gas R134a", "low": 0.35, "high": 0.7, "max_quantity": 1, "source": "ac", "scope": "Gồm kiểm tra rò rỉ, hút chân không và nạp gas. Chưa gồm sửa chỗ rò nếu có."},
+    "seat_foam": {"label": "Thay mút ghế", "low": 0.5, "high": 1.2, "max_quantity": 7, "source": "seat", "scope": "Giá mỗi ghế; nguồn không tách công/vật tư."},
+    "seat_frame": {"label": "Sửa khung ghế bị kêu", "low": 0.3, "high": 0.8, "max_quantity": 7, "source": "seat", "scope": "Giá mỗi ghế; cần xác nhận mức hỏng thực tế."},
+    "engine_filter": {"label": "Thay lọc gió động cơ", "low": 0.18, "high": 0.18, "max_quantity": 1, "source": "denso_shop", "scope": "Phụ tùng Denso 0,18 triệu + công thay miễn phí tại nguồn. Phải đối chiếu mã trên xe.", "part_number": "17801-0Y040", "fitment": {"brand": "Toyota", "model": "Vios", "year": [2017], "fuel": "Xăng"}}
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "kind": "assumption_not_trained_model",
+  "note": "Giả định tham khảo của dự án, chưa hiệu chỉnh bằng dữ liệu giao dịch hoặc dữ liệu xe đã kiểm định. Các tỷ lệ cộng trên cùng giá gốc, không nhân nối tiếp.",
+  "accident": {
+    "none": {"label": "Không khai báo tai nạn", "rate": 0},
+    "minor": {"label": "Từng va quẹt nhẹ, đã sửa", "rate": 0.03},
+    "structural": {"label": "Từng hư hỏng kết cấu", "rate": 0.15}
+  },
+  "flood": {
+    "none": {"label": "Không khai báo ngập nước", "rate": 0},
+    "yes": {"label": "Từng bị ngập nước", "rate": 0.20}
+  },
+  "owners": {
+    "unknown": {"label": "Chưa rõ", "rate": 0},
+    "one": {"label": "1 đời chủ", "rate": 0},
+    "two": {"label": "2 đời chủ", "rate": 0.02},
+    "three_plus": {"label": "Từ 3 đời chủ", "rate": 0.04}
+  }
+}

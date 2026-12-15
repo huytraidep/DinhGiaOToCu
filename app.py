@@ -16,6 +16,8 @@ from src.modeling import train_from_dataframe, load_training_artifacts, predict_
 from src.data_updates import active_release, data_cycle, read_json, release_available_at
 from src.analytics import FUEL_OPTIONS, HISTORY_COLUMNS, fuel_listings, read_price_history
 from src.charts_page import render_price_charts
+from src.condition_pricing import load_pricing_config, estimate_repairs, calculate_condition_value
+from src.condition_page import render_condition_inputs, render_condition_result
 
 ROOT = Path(__file__).resolve().parent
 ASSETS = ROOT / 'assets'
@@ -55,6 +57,10 @@ st.markdown('''
   .brandbar img {width:53px; height:53px;}
   .brandbar b {font-size:23px; letter-spacing:0.4px; color:#152b44;}
   .note {color:#68798c; font-size:14px;}
+  .condition-result {background:#f3f6fa; border-radius:15px; padding:20px; color:#152b44;}
+  .condition-line {display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px 20px; margin-bottom:12px;}
+  .condition-price {display:flex; justify-content:space-between; align-items:baseline; flex-wrap:wrap; gap:8px 20px; margin:18px 0;}
+  .condition-price strong {color:#d65313; font-size:27px;}
   @media (max-width: 760px) {
       .hero {padding:28px 23px; flex-direction:column; align-items:flex-start;}
       .hero h1 {font-size:29px;}
@@ -335,20 +341,31 @@ elif page == 'price':
     with col_right:
         location = st.selectbox('Khu vực', sorted(df['location'].unique().tolist()))
         asking_price = st.number_input('Giá đang rao (triệu) – không bắt buộc',
-                                        min_value=0, max_value=20000, value=0, step=10)
+                                        min_value=0.0, max_value=20000.0, value=None, step=1.0,
+                                        placeholder='Để trống để dùng giá trung vị', key='price_asking',
+                                        help='Không nhập hoặc nhập 0: dùng trung vị xe tương đồng khi đủ mẫu. Nhập giá > 0: dùng giá bạn nhập làm giá gốc.')
 
     selected_car = dict(brand=brand, model=car_model, year=year, mileage_km=mileage_km,
                         version=version, transmission=transmission, fuel=fuel, location=location)
-    if st.session_state.get('last_pricing', {}).get('car') != selected_car:
+    st.caption('Chọn nhiên liệu trước; danh sách hãng, dòng xe và phiên bản chỉ gồm các cấu hình có dữ liệu.')
+    try:
+        repair_catalog, condition_policy = load_pricing_config()
+    except (OSError, ValueError) as exc:
+        st.error(f'Không đọc được bảng giá sửa chữa/quy tắc điều chỉnh: {exc}')
+        st.stop()
+    part_configuration = (brand, car_model, year, fuel)
+    if st.session_state.get('condition_part_configuration') != part_configuration:
+        st.session_state['condition_filter_verified'] = False
+        st.session_state['condition_part_configuration'] = part_configuration
+    condition_inputs = render_condition_inputs(selected_car, repair_catalog, condition_policy)
+    pricing_request = dict(car=selected_car, asking_price=asking_price,
+                           condition=condition_inputs, revision=revision)
+    if st.session_state.get('last_pricing') != pricing_request:
         st.session_state.pop('last_pricing', None)
         st.session_state['show_car_table'] = False
-    st.caption('Chọn nhiên liệu trước; danh sách hãng, dòng xe và phiên bản chỉ gồm các cấu hình có dữ liệu.')
-    if st.button('Xem giá dự đoán', type='primary', use_container_width=True):
+    if st.button('Xem giá dự đoán', key='calculate_price', type='primary', use_container_width=True):
         st.session_state['show_car_table'] = False
-        st.session_state['last_pricing'] = {
-            'car': selected_car,
-            'asking_price': float(asking_price),
-        }
+        st.session_state['last_pricing'] = pricing_request
 
     if 'last_pricing' in st.session_state:
         result = st.session_state['last_pricing']
@@ -356,6 +373,13 @@ elif page == 'price':
         predicted = predict_car(model, car)
         comps, rule = select_comparables(df, car)
         ref = price_reference(comps)
+        try:
+            repair_estimate = estimate_repairs(result['condition']['repairs'], car, repair_catalog)
+            condition_value = calculate_condition_value(result['asking_price'], ref,
+                                                         result['condition']['history'], repair_estimate, condition_policy)
+        except (ValueError, KeyError, TypeError) as exc:
+            st.error(f'Chưa tính được điều chỉnh tình trạng: {exc}')
+            st.stop()
         st.divider()
         st.subheader(f'Kết quả: {car["brand"]} {car["model"]} {car["year"]} – {car["fuel"]}')
         if not metadata.get('is_demo', True):
@@ -374,6 +398,8 @@ elif page == 'price':
             delta = (result['asking_price'] / predicted - 1) * 100
             st.info(f'Giá đang rao chênh {delta:+.1f}% so với dự đoán. '
                     'Chênh lệch không chứng minh tin thật hay giả.')
+
+        render_condition_result(condition_value, repair_estimate, repair_catalog)
 
         st.write('')
         if st.button(
